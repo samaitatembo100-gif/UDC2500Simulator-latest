@@ -1,0 +1,42 @@
+name: Build UDC2500 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'UDC2500-Android-Only-Cloud-Build.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          mkdir -p package
+          unzip -o UDC2500-Android-Only-Cloud-Build.zip -d package
+          unzip -o package/UDC2500Simulator-Android-Project.zip -d .
+
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle -p UDC2500Simulator assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UDC2500-Simulator-APK
+          path: UDC2500Simulator/app/build/outputs/apk/debug/*.apk
